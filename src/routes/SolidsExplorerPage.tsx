@@ -20,6 +20,7 @@ export function SolidsExplorerPage() {
   const [activeDiags, setActiveDiags] = useState<string[]>(['dp', 'D', 'H']);
   const [activeAngles, setActiveAngles] = useState<string[]>(['alpha-D-base']);
   const [customSel, setCustomSel] = useState<string[]>([]);
+  const [showDimensions, setShowDimensions] = useState(true);
 
   const solid = useMemo(() => buildSolid(kind, { a, b, H }), [kind, a, b, H]);
 
@@ -52,15 +53,17 @@ export function SolidsExplorerPage() {
       .map((id) => solid.vertices.find((v) => v.id === id))
       .filter((v): v is NonNullable<typeof v> => Boolean(v));
     if (pts.length === 2) {
+      if (!showDimensions) return `Zaznaczono odcinek / przekątną ${pts[0].label}${pts[1].label}`;
       const len = vecLen(vecSub(pts[1].pos, pts[0].pos)).toFixed(2).replace('.', ',');
       return `Odcinek / przekątna |${pts[0].label}${pts[1].label}| ≈ ${len}`;
     }
     if (pts.length === 3) {
+      if (!showDimensions) return `Zaznaczono kąt ∡${pts[0].label}${pts[1].label}${pts[2].label} (wierzchołek w ${pts[1].label})`;
       const deg = computeAngleDeg(pts[0].pos, pts[1].pos, pts[2].pos).toFixed(1).replace('.', ',');
       return `Kąt ∡${pts[0].label}${pts[1].label}${pts[2].label} (wierzchołek w ${pts[1].label}) ≈ ${deg}°`;
     }
     return null;
-  }, [customSel, solid]);
+  }, [customSel, solid, showDimensions]);
 
   const isRotational = kind === 'cylinder' || kind === 'cone';
 
@@ -124,11 +127,22 @@ export function SolidsExplorerPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {/* Lewa kolumna: scena 3D + własne zaznaczanie */}
           <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">{solid.title}</h2>
                 <p className="text-xs text-slate-500">{solid.subtitle}</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowDimensions((v) => !v)}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  showDimensions
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                    : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {showDimensions ? '📏 Ukryj wymiary' : '📏 Pokaż wymiary'}
+              </button>
             </div>
 
             <Solid3DCanvas
@@ -136,6 +150,7 @@ export function SolidsExplorerPage() {
               dims={{ a, b, H }}
               activeDiagonalIds={activeDiags}
               activeAngleIds={activeAngles}
+              showDimensions={showDimensions}
               customSelection={customSel}
               onVertexClick={handleVertexClick}
             />
@@ -170,60 +185,77 @@ export function SolidsExplorerPage() {
           <div className="space-y-4">
             {/* Suwaki wymiarów */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Wymiary bryły</h3>
-              <div className="mt-3 space-y-3 text-sm">
-                <label className="block">
-                  <div className="flex justify-between font-semibold text-slate-700">
-                    <span>{isRotational ? 'Promień podstawy (r)' : 'Krawędź podstawy (a)'}</span>
-                    <span className="font-mono text-indigo-700">{a}</span>
-                  </div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Wymiary bryły</h3>
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
                   <input
-                    type="range"
-                    min={2}
-                    max={12}
-                    step={1}
-                    value={a}
-                    onChange={(e) => setA(Number(e.target.value))}
-                    className="mt-1 w-full accent-indigo-600"
+                    type="checkbox"
+                    checked={showDimensions}
+                    onChange={(e) => setShowDimensions(e.target.checked)}
+                    className="h-4 w-4 rounded accent-indigo-600"
                   />
+                  Pokaż wymiary
                 </label>
-
-                {kind === 'cuboid' && (
+              </div>
+              {showDimensions ? (
+                <div className="mt-3 space-y-3 text-sm">
                   <label className="block">
                     <div className="flex justify-between font-semibold text-slate-700">
-                      <span>Druga krawędź podstawy (b)</span>
-                      <span className="font-mono text-indigo-700">{b}</span>
+                      <span>{isRotational ? 'Promień podstawy (r)' : 'Krawędź podstawy (a)'}</span>
+                      <span className="font-mono text-indigo-700">{a}</span>
                     </div>
                     <input
                       type="range"
                       min={2}
                       max={12}
                       step={1}
-                      value={b}
-                      onChange={(e) => setB(Number(e.target.value))}
+                      value={a}
+                      onChange={(e) => setA(Number(e.target.value))}
                       className="mt-1 w-full accent-indigo-600"
                     />
                   </label>
-                )}
 
-                {kind !== 'cube' && (
-                  <label className="block">
-                    <div className="flex justify-between font-semibold text-slate-700">
-                      <span>Wysokość bryły (H)</span>
-                      <span className="font-mono text-indigo-700">{H}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={2}
-                      max={14}
-                      step={1}
-                      value={H}
-                      onChange={(e) => setH(Number(e.target.value))}
-                      className="mt-1 w-full accent-indigo-600"
-                    />
-                  </label>
-                )}
-              </div>
+                  {kind === 'cuboid' && (
+                    <label className="block">
+                      <div className="flex justify-between font-semibold text-slate-700">
+                        <span>Druga krawędź podstawy (b)</span>
+                        <span className="font-mono text-indigo-700">{b}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={2}
+                        max={12}
+                        step={1}
+                        value={b}
+                        onChange={(e) => setB(Number(e.target.value))}
+                        className="mt-1 w-full accent-indigo-600"
+                      />
+                    </label>
+                  )}
+
+                  {kind !== 'cube' && (
+                    <label className="block">
+                      <div className="flex justify-between font-semibold text-slate-700">
+                        <span>Wysokość bryły (H)</span>
+                        <span className="font-mono text-indigo-700">{H}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={2}
+                        max={14}
+                        step={1}
+                        value={H}
+                        onChange={(e) => setH(Number(e.target.value))}
+                        className="mt-1 w-full accent-indigo-600"
+                      />
+                    </label>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-slate-500">
+                  Wymiary liczbowe są ukryte — widoczne są wyłącznie oznaczenia geometryczne i wzory ogólne.
+                </p>
+              )}
             </section>
 
             {/* Przełączniki przekątnych i wysokości */}
@@ -295,7 +327,9 @@ export function SolidsExplorerPage() {
 
             {/* Najważniejsze wzory i aktualne wartości */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">Wzory i obliczenia</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
+                {showDimensions ? 'Wzory i obliczenia' : 'Wzory ogólne'}
+              </h3>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {solid.formulas.map((f) => (
                   <div key={f.label} className="rounded-2xl border border-slate-100 bg-slate-50 p-3">
@@ -303,9 +337,11 @@ export function SolidsExplorerPage() {
                     <div className="mt-1 text-sm text-slate-900">
                       <Tex latex={f.latex} />
                     </div>
-                    <div className="mt-1 text-xs font-semibold text-indigo-700">
-                      Wynik: <Tex latex={f.valueLatex} />
-                    </div>
+                    {showDimensions && (
+                      <div className="mt-1 text-xs font-semibold text-indigo-700">
+                        Wynik: <Tex latex={f.valueLatex} />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

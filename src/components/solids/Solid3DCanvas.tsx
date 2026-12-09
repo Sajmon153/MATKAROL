@@ -15,6 +15,8 @@ interface Props {
   dims: SolidDimensions;
   activeDiagonalIds: string[];
   activeAngleIds: string[];
+  /** Czy wyświetlać wartości liczbowe długości i miar kątów na modelu 3D. */
+  showDimensions?: boolean;
   /** Własne punkty zaznaczone kliknięciem przez ucznia (0..3 id wierzchołków). */
   customSelection?: string[];
   onVertexClick?(vertexId: string): void;
@@ -50,11 +52,20 @@ function norm3(v: Vec3): Vec3 {
   return [v[0] / l, v[1] / l, v[2] / l];
 }
 
+function symbolToPlain(symbolLatex: string): string {
+  return symbolLatex
+    .replace(/\\alpha/g, 'α')
+    .replace(/\\beta/g, 'β')
+    .replace(/\\gamma/g, 'γ')
+    .replace(/\s+/g, '');
+}
+
 export function Solid3DCanvas({
   kind,
   dims,
   activeDiagonalIds,
   activeAngleIds,
+  showDimensions = true,
   customSelection = [],
   onVertexClick,
   compact = false,
@@ -307,9 +318,10 @@ export function Solid3DCanvas({
           const p2 = vMap.get(ang.p2)!;
           const rPos = ang.rightAngleAt ? vMap.get(ang.rightAngleAt)?.pos : undefined;
           const deg = Math.round(computeAngleDeg(p1.pos, v.pos, p2.pos));
+          const label = showDimensions ? `${deg}°` : symbolToPlain(ang.symbolLatex);
           return (
             <g key={`ang-${ang.id}`}>
-              {renderAngle3D(p1.pos, v.pos, p2.pos, ang.color, `${deg}°`, rPos)}
+              {renderAngle3D(p1.pos, v.pos, p2.pos, ang.color, label, rPos)}
             </g>
           );
         })}
@@ -332,20 +344,24 @@ export function Solid3DCanvas({
                 strokeDasharray={diag.dashed ? '7 4' : undefined}
                 strokeLinecap="round"
               />
-              <rect
-                x={mid.x - 20}
-                y={mid.y - 10}
-                width={40}
-                height={19}
-                rx={5}
-                fill="white"
-                fillOpacity={0.9}
-                stroke={diag.color}
-                strokeWidth={1.2}
-              />
-              <text x={mid.x} y={mid.y + 3} textAnchor="middle" fontSize={11} fontWeight={700} fill={diag.color}>
-                {len.toFixed(1).replace('.', ',')}
-              </text>
+              {showDimensions && (
+                <>
+                  <rect
+                    x={mid.x - 20}
+                    y={mid.y - 10}
+                    width={40}
+                    height={19}
+                    rx={5}
+                    fill="white"
+                    fillOpacity={0.9}
+                    stroke={diag.color}
+                    strokeWidth={1.2}
+                  />
+                  <text x={mid.x} y={mid.y + 3} textAnchor="middle" fontSize={11} fontWeight={700} fill={diag.color}>
+                    {len.toFixed(1).replace('.', ',')}
+                  </text>
+                </>
+              )}
             </g>
           );
         })}
@@ -368,7 +384,9 @@ export function Solid3DCanvas({
             customPts[1].pos,
             customPts[2].pos,
             '#db2777',
-            `${Math.round(computeAngleDeg(customPts[0].pos, customPts[1].pos, customPts[2].pos))}°`,
+            showDimensions
+              ? `${Math.round(computeAngleDeg(customPts[0].pos, customPts[1].pos, customPts[2].pos))}°`
+              : '∡',
           )}
 
         {/* Wierzchołki z etykietami */}
@@ -432,9 +450,11 @@ export function Solid3DCanvas({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-slate-900">{a.label}</span>
-                  <span className="rounded-full px-2.5 py-0.5 font-bold text-white" style={{ backgroundColor: a.color }}>
-                    ≈ {deg}°
-                  </span>
+                  {showDimensions && (
+                    <span className="rounded-full px-2.5 py-0.5 font-bold text-white" style={{ backgroundColor: a.color }}>
+                      ≈ {deg}°
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-slate-600">{a.description}</p>
                 <div className="mt-1.5 text-sm">
