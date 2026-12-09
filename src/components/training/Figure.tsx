@@ -38,7 +38,7 @@ function EmbeddedSolid3D({
     setAngs((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto w-full max-w-lg">
       <Solid3DCanvas
         kind={figure.solid}
         dims={dims}

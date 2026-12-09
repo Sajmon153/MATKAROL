@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tex } from '../components/math/Tex';
-import { Solid3DCanvas } from '../components/solids/Solid3DCanvas';
+import { Solid3DCanvas, type Solid3DCanvasHandle } from '../components/solids/Solid3DCanvas';
 import { Navbar } from '../components/ui/Navbar';
 import {
   buildSolid,
@@ -21,6 +21,7 @@ export function SolidsExplorerPage() {
   const [activeAngles, setActiveAngles] = useState<string[]>(['alpha-D-base']);
   const [customSel, setCustomSel] = useState<string[]>([]);
   const [showDimensions, setShowDimensions] = useState(true);
+  const canvasRef = useRef<Solid3DCanvasHandle>(null);
 
   const solid = useMemo(() => buildSolid(kind, { a, b, H }), [kind, a, b, H]);
 
@@ -70,7 +71,7 @@ export function SolidsExplorerPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8 2xl:max-w-7xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
@@ -132,20 +133,30 @@ export function SolidsExplorerPage() {
                 <h2 className="text-xl font-bold text-slate-900">{solid.title}</h2>
                 <p className="text-xs text-slate-500">{solid.subtitle}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowDimensions((v) => !v)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                  showDimensions
-                    ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
-                    : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {showDimensions ? '📏 Ukryj wymiary' : '📏 Pokaż wymiary'}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDimensions((v) => !v)}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    showDimensions
+                      ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                      : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {showDimensions ? '📏 Ukryj wymiary' : '📏 Pokaż wymiary'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => canvasRef.current?.enterFullscreen()}
+                  className="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50"
+                >
+                  ⛶ Cały ekran
+                </button>
+              </div>
             </div>
 
             <Solid3DCanvas
+              ref={canvasRef}
               kind={kind}
               dims={{ a, b, H }}
               activeDiagonalIds={activeDiags}
