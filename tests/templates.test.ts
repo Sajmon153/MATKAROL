@@ -11,8 +11,8 @@ const BAD_TOKENS = /\b(NaN|Infinity|undefined|null)\b/;
 const FORBIDDEN_LATEX = /\\(?:tan|cot|lg)\b/;
 
 describe('Baza szablonów zadań (100 losowań na szablon)', () => {
-  it('zawiera komplet 187 unikalnych szablonów zadań (w tym 54 zadania z oficjalnych arkuszy CKE)', () => {
-    expect(ALL_TEMPLATES).toHaveLength(187);
+  it('zawiera komplet 198 unikalnych szablonów zadań (w tym 54 zadania z oficjalnych arkuszy CKE)', () => {
+    expect(ALL_TEMPLATES).toHaveLength(198);
     const ids = ALL_TEMPLATES.map((t) => t.id);
     expect(new Set(ids).size).toBe(ALL_TEMPLATES.length);
   });

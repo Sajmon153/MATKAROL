@@ -1,6 +1,7 @@
 import type { TaskTemplate } from '../../engine/types';
 import { spE8CkeArkuszeTemplates } from './sp/e8-arkusze-cke';
 import { spE8GeometriaBrylyStatystykaTemplates } from './sp/e8-geometria-bryly-statystyka';
+import { spE8InformatorUzupelnienieTemplates } from './sp/e8-informator-uzupelnienie';
 import { spE8LiczbyProcentyTemplates } from './sp/e8-liczby-i-procenty';
 import { spE8PotegiAlgebraProporcjeTemplates } from './sp/e8-potegi-algebra-proporcje';
 import { spKlasa1Templates } from './sp/klasa1-pokazowe';
@@ -12,6 +13,7 @@ import { ssKlasa1Templates } from './ss/klasa1-pokazowe';
 import { ssLogarytmyTemplates } from './ss/logarytmy';
 import { ssMaturaCkeArkuszeTemplates } from './ss/matura-arkusze-cke';
 import { ssMaturaFunkcjeCiagiTemplates } from './ss/matura-funkcje-ciagi';
+import { ssMaturaInformatorUzupelnienieTemplates } from './ss/matura-informator-uzupelnienie';
 import { ssMaturaLiczbyAlgebraRownaniaTemplates } from './ss/matura-liczby-algebra-rownania';
 import { ssMaturaStereometriaPrawdopStatystykaTemplates } from './ss/matura-stereometria-prawdop-statystyka';
 import { ssMaturaTrygPlanimetriaAnalitycznaTemplates } from './ss/matura-tryg-planimetria-analityczna';
@@ -26,6 +28,7 @@ const E8_POOL: TaskTemplate<any>[] = [
   ...spE8LiczbyProcentyTemplates,
   ...spE8PotegiAlgebraProporcjeTemplates.filter((t) => t.topicId.startsWith('sp-')),
   ...spE8GeometriaBrylyStatystykaTemplates,
+  ...spE8InformatorUzupelnienieTemplates,
   ...spE8CkeArkuszeTemplates,
 ];
 
@@ -39,6 +42,7 @@ const MATURA_BASIC_POOL: TaskTemplate<any>[] = [
   ...ssMaturaFunkcjeCiagiTemplates,
   ...ssMaturaTrygPlanimetriaAnalitycznaTemplates,
   ...ssMaturaStereometriaPrawdopStatystykaTemplates,
+  ...ssMaturaInformatorUzupelnienieTemplates,
   ...ssMaturaCkeArkuszeTemplates,
 ];
 

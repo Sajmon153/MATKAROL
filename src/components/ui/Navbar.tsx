@@ -23,6 +23,26 @@ export function Navbar() {
               </span>
             )}
             <Link
+              to="/e8"
+              className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:text-sm ${
+                pathname.startsWith('/e8')
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              📝 E8
+            </Link>
+            <Link
+              to="/matura"
+              className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:text-sm ${
+                pathname.startsWith('/matura')
+                  ? 'bg-indigo-100 text-indigo-800'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              🎓 Matura
+            </Link>
+            <Link
               to="/bryly"
               className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-semibold transition sm:px-3 sm:text-sm ${
                 pathname === '/bryly'
