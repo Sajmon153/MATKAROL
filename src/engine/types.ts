@@ -61,6 +61,8 @@ export interface GeneratedTask {
   templateId: string;
   topicId: string;
   difficulty: Difficulty;
+  /** Opcjonalne źródło zadania z oficjalnego arkusza CKE, np. „Egzamin ósmoklasisty · Maj 2025 · Zad. 6”. */
+  source?: string;
   /** Polecenie słowne, np. „Rozwiąż równanie.” (może zawierać $...$). */
   instruction: string;
   /** Główne wyrażenie zadania (LaTeX). Może być puste, gdy wystarcza polecenie + rysunek. */

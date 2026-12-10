@@ -14,8 +14,13 @@ export function TaskCard({ task, status }: { task: GeneratedTask; status: 'idle'
         : 'ring-1 ring-slate-200';
   return (
     <div className={`rounded-3xl bg-white p-6 shadow-lg transition-shadow sm:p-10 ${ring}`}>
-      <div className="mb-3 flex justify-between text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
         <span>{DIFF_LABEL[task.difficulty]}</span>
+        {task.source && (
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold normal-case tracking-normal text-indigo-700">
+            📄 {task.source}
+          </span>
+        )}
         <span>{'●'.repeat(task.difficulty)}</span>
       </div>
       <p className="text-center text-lg text-slate-600 sm:text-xl">

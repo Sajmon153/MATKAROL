@@ -30,7 +30,6 @@ function EmbeddedSolid3D({
   const built = buildSolid(figure.solid, dims);
   const [diags, setDiags] = useState<string[]>(figure.diagonals ?? []);
   const [angs, setAngs] = useState<string[]>(figure.angles ?? []);
-  const [showDims, setShowDims] = useState(false);
 
   const toggleDiag = (id: string) =>
     setDiags((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -44,21 +43,9 @@ function EmbeddedSolid3D({
         dims={dims}
         activeDiagonalIds={diags}
         activeAngleIds={angs}
-        showDimensions={showDims}
         compact
       />
       <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setShowDims((v) => !v)}
-          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-            showDims
-              ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-          }`}
-        >
-          📏 {showDims ? 'Ukryj wymiary' : 'Pokaż wymiary'}
-        </button>
         {built.diagonals.map((d) => {
           const on = diags.includes(d.id);
           return (

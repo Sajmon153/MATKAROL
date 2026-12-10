@@ -258,12 +258,12 @@ export const curriculum: CurriculumNode[] = [
         [
           section(
             'sp-kl8-uklady',
-            'Zadania tekstowe i układy równań',
+            'Zadania tekstowe z równaniem',
             [
               topic(
                 'sp-kl8-uklady-rownan',
-                'Zadania tekstowe i układy równań',
-                'Układy dwóch równań oraz egzaminacyjne zadania tekstowe',
+                'Zadania tekstowe z jedną niewiadomą (E8)',
+                'Egzaminacyjne zadania tekstowe rozwiązywane równaniem 1. stopnia (zgodne z E8 2025+)',
               ),
             ],
             '🧩',
@@ -311,12 +311,18 @@ export const curriculum: CurriculumNode[] = [
           ),
           section(
             'sp-e8-powtorka',
-            'Egzamin Ósmoklasisty – arkusz przekrojowy',
+            'Egzamin Ósmoklasisty – arkusze',
             [
+              topic(
+                'sp-e8-cke-2023-2026',
+                'Zadania z oficjalnych arkuszy E8 (2023–2026)',
+                'Autentyczne zadania z arkuszy CKE 2023, 2024, 2025 i 2026 z oznaczeniem źródła',
+                20,
+              ),
               topic(
                 'sp-e8-arkusz',
                 'Arkusz treningowy Egzaminu Ósmoklasisty (20 zadań)',
-                'Przekrojowy zestaw egzaminacyjny ze wszystkich działów kl. 4–8',
+                'Przekrojowy zestaw egzaminacyjny ze wszystkich działów CKE kl. 4–8',
                 20,
               ),
             ],
@@ -526,20 +532,26 @@ export const curriculum: CurriculumNode[] = [
             [
               topic(
                 'ss-p-statystyka-optymalizacja',
-                'Średnia, mediana, odchylenie standardowe i optymalizacja',
-                'Parametry danych statystycznych oraz maturalne zadania optymalizacyjne',
+                'Średnia, mediana, dominanta i optymalizacja',
+                'Średnia arytmetyczna i ważona, mediana, dominanta oraz optymalizacja kwadratowa (2025+)',
               ),
             ],
             '📉',
           ),
           section(
             'ss-p-arkusz-sec',
-            '12. Arkusz treningowy Matury Podstawowej',
+            '12. Arkusze treningowe Matury Podstawowej',
             [
+              topic(
+                'ss-p-matura-cke-2023-2026',
+                'Zadania z oficjalnych arkuszy Matury (2023–2026)',
+                'Autentyczne zadania z arkuszy CKE 2023–2026 (maj, czerwiec, sierpień, próbne) z oznaczeniem źródła',
+                20,
+              ),
               topic(
                 'ss-p-matura-arkusz',
                 'Arkusz treningowy Matury Podstawowej (20 zadań)',
-                'Przekrojowy zestaw 20 zadań ze wszystkich 11 działów matury podstawowej',
+                'Przekrojowy zestaw 20 zadań ze wszystkich działów matury podstawowej',
                 20,
               ),
             ],

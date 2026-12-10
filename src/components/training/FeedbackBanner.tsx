@@ -57,7 +57,7 @@ export function FeedbackBanner({ phase, solvedOnRetry, message, answer, seed }: 
       <div role="status" className="rounded-2xl bg-rose-50 px-4 py-3 text-center text-rose-800">
         <span className="font-semibold">Poprawna odpowiedź: </span>
         <Tex latex={answerLatex(answer)} className="text-lg" />
-        <span className="mt-1 block text-xs font-medium text-rose-600">Przeanalizuj rozwiązanie poniżej</span>
+        <span className="mt-1 block text-xs font-medium text-rose-600">Naciśnij Enter, aby przejść dalej</span>
       </div>
     );
   }

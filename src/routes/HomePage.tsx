@@ -20,7 +20,7 @@ export function HomePage() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <header className="text-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Trenuj matematykę krok po kroku
+            Trenuj matematykę – E8 i Matura
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600 sm:text-lg">
             Pełny materiał do <strong>Egzaminu Ósmoklasisty</strong> oraz <strong>Matury Podstawowej</strong>, szybkie serie zadań i interaktywny eksplorator brył 3D.

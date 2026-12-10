@@ -656,45 +656,37 @@ const sredniaWazona = defineTemplate<{ n3: number; n4: number; n5: number }>({
   verify: (p) => p.n3 + p.n4 + p.n5 === 10,
 });
 
-const odchylenieStandardowe = defineTemplate<{ m: number; d: number }>({
+const odchylenieStandardowe = defineTemplate<{ modeVal: number; other1: number; other2: number; other3: number }>({
   id: 'ss-stat-02',
   topicId: T_STATOPT,
-  difficulty: 3,
-  title: 'Wariancja i odchylenie standardowe zestawu danych (Matura)',
-  generateParams: (rng) => ({
-    m: rng.int(5, 15),
-    d: rng.int(1, 5),
-  }),
-  isValid: (p) => p.m - 2 * p.d > 0,
+  difficulty: 2,
+  title: 'Dominanta i mediana zestawu danych (Matura 2025+)',
+  generateParams: (rng) => {
+    const modeVal = rng.int(4, 15);
+    const other1 = rng.intExcept(1, 18, [modeVal]);
+    const other2 = rng.intExcept(1, 18, [modeVal, other1]);
+    const other3 = rng.intExcept(1, 18, [modeVal, other1, other2]);
+    return { modeVal, other1, other2, other3 };
+  },
+  isValid: (p) => new Set([p.modeVal, p.other1, p.other2, p.other3]).size === 4,
   build(p) {
-    // Zestaw 4 liczb: m - 2d, m, m, m + 2d -> średnia = m!
-    // Wariancja σ² = ((2d)² + 0 + 0 + (2d)²) / 4 = 8d² / 4 = 2d² -> σ = d√2!
-    const data = [p.m - 2 * p.d, p.m, p.m, p.m + 2 * p.d];
-    const variance = 2 * p.d * p.d;
-    const ans = p.d === 1 ? '\\sqrt{2}' : `${p.d}\\sqrt{2}`;
+    const data = [p.other1, p.modeVal, p.other2, p.modeVal, p.other3, p.modeVal];
+    const sorted = [...data].sort((a, b) => a - b);
+    const med = (sorted[2] + sorted[3]) / 2;
     return {
-      instruction: `Oblicz odchylenie standardowe $\\sigma$ zestawu czterech liczb: $${data.join(',\\ ')}$.`,
+      instruction: `Wyznacz dominantę $D$ oraz medianę $M$ zestawu sześciu liczb: $${data.join(',\\ ')}$.`,
       promptLatex: '',
-      answer: { kind: 'value', latex: ans, label: '\\sigma =' },
-      steps: [
-        {
-          kind: 'formula',
-          title: 'Wariancja i odchylenie standardowe',
-          latex: '\\sigma^2 = \\frac{(x_1 - \\bar{x})^2 + \\dots + (x_n - \\bar{x})^2}{n}, \\qquad \\sigma = \\sqrt{\\sigma^2}',
-        },
-        {
-          kind: 'substitution',
-          latex: `\\bar{x} = \\frac{${data.join(' + ')}}{4} = ${p.m}`,
-        },
-        {
-          kind: 'calculation',
-          latex: `\\sigma^2 = \\frac{(-${2 * p.d})^2 + 0^2 + 0^2 + (${2 * p.d})^2}{4} = \\frac{${8 * p.d * p.d}}{4} = ${variance} \\implies \\sigma = ${ans}`,
-        },
-        { kind: 'result', latex: `\\sigma = ${ans}` },
-      ],
+      answer: {
+        kind: 'multi',
+        fields: [
+          { label: 'D', latex: String(p.modeVal) },
+          { label: 'M', latex: String(med).replace('.', '{,}') },
+        ],
+      },
+      steps: [],
     };
   },
-  verify: (p) => (8 * p.d * p.d) / 4 === 2 * p.d * p.d,
+  verify: (p) => new Set([p.modeVal, p.other1, p.other2, p.other3]).size === 4,
 });
 
 const optymalizacjaWybieg = defineTemplate<{ xOpt: number }>({

@@ -582,9 +582,9 @@ const T_UKL = 'sp-kl8-uklady-rownan';
 
 const ukladRownan = defineTemplate<{ x: number; y: number; a1: number; b1: number; a2: number }>({
   id: 'sp-ukl-01',
-  topicId: T_UKL,
+  topicId: 'ss-p-rownania-iloczynowe-uklady',
   difficulty: 2,
-  title: 'Układ dwóch równań pierwszego stopnia',
+  title: 'Układ dwóch równań pierwszego stopnia (Matura)',
   generateParams: (rng) => ({
     x: rng.intExcept(-6, 8, [0]),
     y: rng.intExcept(-6, 8, [0]),

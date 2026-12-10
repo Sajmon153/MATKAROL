@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type Ref } from 'react';
 import {
   buildSolid,
-  computeAngleDeg,
   vecLen,
   vecSub,
   type SolidDimensions,
   type SolidKind,
   type Vec3,
 } from '../../math/solids3d';
-import { Tex } from '../math/Tex';
 
 export interface Solid3DCanvasHandle {
   enterFullscreen(): void;
@@ -19,8 +17,6 @@ interface Props {
   dims: SolidDimensions;
   activeDiagonalIds: string[];
   activeAngleIds: string[];
-  /** Czy wyświetlać wartości liczbowe długości i miar kątów na modelu 3D. */
-  showDimensions?: boolean;
   /** Własne punkty zaznaczone kliknięciem przez ucznia (0..3 id wierzchołków). */
   customSelection?: string[];
   onVertexClick?(vertexId: string): void;
@@ -50,10 +46,6 @@ function rotate3D([x, y, z]: Vec3, yaw: number, pitch: number): Vec3 {
   return [x1, y2, z2];
 }
 
-function lerp3(a: Vec3, b: Vec3, t: number): Vec3 {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
 function norm3(v: Vec3): Vec3 {
   const l = vecLen(v) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];
@@ -69,10 +61,6 @@ function symbolToPlain(symbolLatex: string): string {
     .replace(/\s+/g, '');
 }
 
-/**
- * Wysokość sceny w trybie osadzonym: proporcjonalna do szerokości kontenera,
- * ale ograniczona wysokością okna (smartfon w poziomie, rzutnik 16:9 itd.).
- */
 function inlineStageHeight(width: number, compact: boolean): number {
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   return compact
@@ -85,7 +73,6 @@ export function Solid3DCanvas({
   dims,
   activeDiagonalIds,
   activeAngleIds,
-  showDimensions = true,
   customSelection = [],
   onVertexClick,
   compact = false,
@@ -104,7 +91,6 @@ export function Solid3DCanvas({
 
   const solid = useMemo(() => buildSolid(kind, dims), [kind, dims]);
 
-  // ---------- Pomiar sceny (ResizeObserver) ----------
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -125,7 +111,6 @@ export function Solid3DCanvas({
     };
   }, [isFull, compact]);
 
-  // ---------- Pełny ekran (Fullscreen API + zapasowy tryb CSS, np. iPhone) ----------
   const exitFull = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     setIsFull(false);
@@ -160,7 +145,6 @@ export function Solid3DCanvas({
     };
   }, [isFull, exitFull]);
 
-  // ---------- Zoom kółkiem myszy (tylko w pełnym ekranie lub z Ctrl, by nie blokować przewijania strony) ----------
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -173,11 +157,9 @@ export function Solid3DCanvas({
     return () => stage.removeEventListener('wheel', onWheel);
   }, [isFull]);
 
-  // ---------- Geometria rzutu ----------
   const W = size.w;
   const H = size.h;
   const minSide = Math.min(W, H);
-  /** Współczynnik skali elementów graficznych (czcionki, linie, punkty) względem rozmiaru sceny. */
   const u = clamp(minSide / 340, 0.85, 2.8);
 
   const maxCoord = useMemo(() => {
@@ -205,7 +187,6 @@ export function Solid3DCanvas({
     return map;
   }, [solid, project]);
 
-  // ---------- Obsługa wskaźników: obrót jednym palcem / myszą, szczypanie dwoma palcami ----------
   const pinchDistance = () => {
     const pts = [...pointers.current.values()];
     return pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
@@ -234,7 +215,6 @@ export function Solid3DCanvas({
       return;
     }
     if (!dragRef.current) return;
-    // czułość obrotu niezależna od rozmiaru ekranu
     const k = 3.8 / Math.max(260, minSide);
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
@@ -260,24 +240,24 @@ export function Solid3DCanvas({
     setZoom(1);
   };
 
-  // ---------- Rysowanie ----------
   const sortedFaces = [...solid.faces].sort((fa, fb) => {
     const za = fa.vertices.reduce((s, id) => s + (vMap.get(id)?.pt.z ?? 0), 0) / fa.vertices.length;
     const zb = fb.vertices.reduce((s, id) => s + (vMap.get(id)?.pt.z ?? 0), 0) / fb.vertices.length;
     return za - zb;
   });
 
+  /** Rysowanie kąta z symbolem α / β / γ bezpośrednio w środku łuku (bez chmurki i bez wartości stopni). */
   function renderAngle3D(
     p1Pos: Vec3,
     vPos: Vec3,
     p2Pos: Vec3,
     color: string,
-    labelText: string,
+    symbolText: string,
     rightAnglePos?: Vec3,
   ) {
     const a = norm3(vecSub(p1Pos, vPos));
     const b = norm3(vecSub(p2Pos, vPos));
-    const r = maxCoord * 0.28;
+    const r = maxCoord * 0.34;
     const steps = 18;
     const arcPts: Pt2[] = [];
     for (let i = 0; i <= steps; i++) {
@@ -291,7 +271,8 @@ export function Solid3DCanvas({
     const sectorD = `M ${vPt.x} ${vPt.y} ` + arcPts.map((p) => `L ${p.x} ${p.y}`).join(' ') + ' Z';
     const arcD = arcPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
     const midPt = arcPts[Math.floor(steps / 2)];
-    const labelPt = { x: vPt.x + (midPt.x - vPt.x) * 1.42, y: vPt.y + (midPt.y - vPt.y) * 1.42 };
+    // Symbol α / β umieszczony bezpośrednio w wycinku kąta
+    const labelPt = { x: vPt.x + (midPt.x - vPt.x) * 0.62, y: vPt.y + (midPt.y - vPt.y) * 0.62 };
 
     let rightAnglePath = '';
     if (rightAnglePos) {
@@ -312,10 +293,6 @@ export function Solid3DCanvas({
       }
     }
 
-    const fs = 12 * u;
-    const bw = Math.max(48 * u, labelText.length * fs * 0.62 + 14 * u);
-    const bh = 22 * u;
-
     return (
       <g>
         <polygon
@@ -329,29 +306,22 @@ export function Solid3DCanvas({
         {rightAnglePath && (
           <path d={rightAnglePath} fill={color} fillOpacity={0.22} stroke={color} strokeWidth={1.8 * u} />
         )}
-        <path d={sectorD} fill={color} fillOpacity={0.28} />
+        <path d={sectorD} fill={color} fillOpacity={0.26} />
         <path d={arcD} fill="none" stroke={color} strokeWidth={2.6 * u} />
-        <rect
-          x={labelPt.x - bw / 2}
-          y={labelPt.y - bh / 2}
-          width={bw}
-          height={bh}
-          rx={6 * u}
-          fill="white"
-          fillOpacity={0.92}
-          stroke={color}
-          strokeWidth={1.2 * u}
-        />
         <text
           x={labelPt.x}
           y={labelPt.y}
           dominantBaseline="central"
           textAnchor="middle"
-          fontSize={fs}
-          fontWeight={700}
+          fontSize={15 * u}
+          fontWeight={800}
           fill={color}
+          paintOrder="stroke"
+          stroke="white"
+          strokeWidth={3.2 * u}
+          strokeLinejoin="round"
         >
-          {labelText}
+          {symbolText}
         </text>
       </g>
     );
@@ -441,56 +411,28 @@ export function Solid3DCanvas({
             const v = vMap.get(ang.vertex)!;
             const p2 = vMap.get(ang.p2)!;
             const rPos = ang.rightAngleAt ? vMap.get(ang.rightAngleAt)?.pos : undefined;
-            const deg = Math.round(computeAngleDeg(p1.pos, v.pos, p2.pos));
-            const label = showDimensions ? `${deg}°` : symbolToPlain(ang.symbolLatex);
-            return <g key={`ang-${ang.id}`}>{renderAngle3D(p1.pos, v.pos, p2.pos, ang.color, label, rPos)}</g>;
+            return (
+              <g key={`ang-${ang.id}`}>
+                {renderAngle3D(p1.pos, v.pos, p2.pos, ang.color, symbolToPlain(ang.symbolLatex), rPos)}
+              </g>
+            );
           })}
 
           {activeDiags.map((diag) => {
             const va = vMap.get(diag.from)!;
             const vb = vMap.get(diag.to)!;
-            const mid = project(lerp3(va.pos, vb.pos, 0.5));
-            const len = vecLen(vecSub(vb.pos, va.pos));
-            const fs = 11 * u;
             return (
-              <g key={`diag-${diag.id}`}>
-                <line
-                  x1={va.pt.x}
-                  y1={va.pt.y}
-                  x2={vb.pt.x}
-                  y2={vb.pt.y}
-                  stroke={diag.color}
-                  strokeWidth={3.4 * u}
-                  strokeDasharray={diag.dashed ? `${7 * u} ${4 * u}` : undefined}
-                  strokeLinecap="round"
-                />
-                {showDimensions && (
-                  <>
-                    <rect
-                      x={mid.x - 20 * u}
-                      y={mid.y - 9.5 * u}
-                      width={40 * u}
-                      height={19 * u}
-                      rx={5 * u}
-                      fill="white"
-                      fillOpacity={0.9}
-                      stroke={diag.color}
-                      strokeWidth={1.2 * u}
-                    />
-                    <text
-                      x={mid.x}
-                      y={mid.y}
-                      dominantBaseline="central"
-                      textAnchor="middle"
-                      fontSize={fs}
-                      fontWeight={700}
-                      fill={diag.color}
-                    >
-                      {len.toFixed(1).replace('.', ',')}
-                    </text>
-                  </>
-                )}
-              </g>
+              <line
+                key={`diag-${diag.id}`}
+                x1={va.pt.x}
+                y1={va.pt.y}
+                x2={vb.pt.x}
+                y2={vb.pt.y}
+                stroke={diag.color}
+                strokeWidth={3.4 * u}
+                strokeDasharray={diag.dashed ? `${7 * u} ${4 * u}` : undefined}
+                strokeLinecap="round"
+              />
             );
           })}
 
@@ -506,20 +448,11 @@ export function Solid3DCanvas({
             />
           )}
           {customPts.length === 3 &&
-            renderAngle3D(
-              customPts[0].pos,
-              customPts[1].pos,
-              customPts[2].pos,
-              '#db2777',
-              showDimensions
-                ? `${Math.round(computeAngleDeg(customPts[0].pos, customPts[1].pos, customPts[2].pos))}°`
-                : '∡',
-            )}
+            renderAngle3D(customPts[0].pos, customPts[1].pos, customPts[2].pos, '#db2777', 'α')}
 
           {solid.vertices.map((v) => {
             const item = vMap.get(v.id)!;
             const selected = customSelection.includes(v.id);
-            // większe pole dotyku na ekranach dotykowych
             const hitR = (onVertexClick ? 14 : 0) * u;
             return (
               <g
@@ -555,7 +488,6 @@ export function Solid3DCanvas({
           })}
         </svg>
 
-        {/* Sterowanie widokiem */}
         <div className="pointer-events-none absolute right-2 top-2 flex gap-1.5 sm:right-3 sm:top-3">
           {isFull && (
             <>
@@ -596,28 +528,6 @@ export function Solid3DCanvas({
             {isFull ? '✕' : '⛶'}
           </button>
         </div>
-
-        {/* W pełnym ekranie: legenda aktywnych kątów */}
-        {isFull && activeAngs.length > 0 && (
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap gap-2">
-            {activeAngs.map((a) => {
-              const p1 = vMap.get(a.p1)!;
-              const v = vMap.get(a.vertex)!;
-              const p2 = vMap.get(a.p2)!;
-              const deg = computeAngleDeg(p1.pos, v.pos, p2.pos).toFixed(1).replace('.', ',');
-              return (
-                <div
-                  key={a.id}
-                  className="rounded-xl border bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm backdrop-blur sm:text-sm"
-                  style={{ borderColor: a.color }}
-                >
-                  <span style={{ color: a.color }}>●</span> {a.label.split(' z ')[0]}
-                  {showDimensions && <span className="ml-1.5 font-bold" style={{ color: a.color }}>≈ {deg}°</span>}
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {!isFull && (
@@ -626,37 +536,6 @@ export function Solid3DCanvas({
           <button type="button" onClick={resetView} className="font-semibold text-indigo-600 hover:text-indigo-800">
             Resetuj widok
           </button>
-        </div>
-      )}
-
-      {activeAngs.length > 0 && !compact && !isFull && (
-        <div className="mt-3 space-y-2">
-          {activeAngs.map((a) => {
-            const p1 = vMap.get(a.p1)!;
-            const v = vMap.get(a.vertex)!;
-            const p2 = vMap.get(a.p2)!;
-            const deg = computeAngleDeg(p1.pos, v.pos, p2.pos).toFixed(1).replace('.', ',');
-            return (
-              <div
-                key={a.id}
-                className="rounded-2xl border bg-white px-3.5 py-2.5 text-xs shadow-sm sm:text-sm"
-                style={{ borderColor: a.color }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900">{a.label}</span>
-                  {showDimensions && (
-                    <span className="rounded-full px-2.5 py-0.5 font-bold text-white" style={{ backgroundColor: a.color }}>
-                      ≈ {deg}°
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-slate-600">{a.description}</p>
-                <div className="mt-1.5 overflow-x-auto text-sm">
-                  <Tex latex={a.formulaLatex} />
-                </div>
-              </div>
-            );
-          })}
         </div>
       )}
     </div>

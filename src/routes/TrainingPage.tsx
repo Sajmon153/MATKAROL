@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MathAnswerField, type MathAnswerFieldHandle } from '../components/math/MathAnswerField';
 import { QuickInsertBar } from '../components/math/QuickInsertBar';
-import { SolutionCard } from '../components/solution/SolutionCard';
 import { Calculator } from '../components/training/Calculator';
 import { FeedbackBanner } from '../components/training/FeedbackBanner';
 import { SeriesHeader } from '../components/training/SeriesHeader';
@@ -116,6 +115,7 @@ export function TrainingPage() {
     state.phase === 'correct' ? 'correct' : state.phase === 'retry' || state.phase === 'revealed' ? 'wrong' : 'idle';
   const locked = state.phase === 'correct' || state.phase === 'revealed';
   const seed = Number(task.id.split(':').pop() ?? 1) || 1;
+  const showCalculator = topicId.startsWith('ss');
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24">
@@ -128,7 +128,13 @@ export function TrainingPage() {
         onExit={() => navigate(backTo)}
       />
 
-      <div className="mx-auto mt-6 max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6">
+      <div
+        className={
+          showCalculator
+            ? 'mx-auto mt-6 max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6'
+            : 'mx-auto mt-6 max-w-2xl px-4'
+        }
+      >
         <main className="mx-auto w-full max-w-2xl">
           <TaskCard task={task} status={cardStatus} />
 
@@ -202,15 +208,17 @@ export function TrainingPage() {
                     }
                   }}
                 />
-                <div className="flex justify-center lg:hidden">
-                  <button
-                    type="button"
-                    onClick={() => setShowCalcMobile((v) => !v)}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-100"
-                  >
-                    🧮 {showCalcMobile ? 'Ukryj kalkulator' : 'Pokaż kalkulator'}
-                  </button>
-                </div>
+                {showCalculator && (
+                  <div className="flex justify-center lg:hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowCalcMobile((v) => !v)}
+                      className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:bg-slate-100"
+                    >
+                      🧮 {showCalcMobile ? 'Ukryj kalkulator' : 'Pokaż kalkulator'}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -229,7 +237,7 @@ export function TrainingPage() {
                     onClick={handleReveal}
                     className="h-12 rounded-2xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
                   >
-                    Pokaż rozwiązanie krok po kroku
+                    Pokaż poprawną odpowiedź
                   </button>
                 </>
               ) : (
@@ -251,20 +259,20 @@ export function TrainingPage() {
               seed={seed}
             />
           </div>
-
-          {state.phase === 'revealed' && <SolutionCard key={task.id} steps={task.steps} />}
         </main>
 
-        {/* Wbudowany kalkulator po prawej stronie (zawsze widoczny na desktopie, przełączany na mobile) */}
-        <div className={`${showCalcMobile ? 'mt-6 block' : 'hidden'} lg:sticky lg:top-6 lg:mt-0 lg:block`}>
-          <Calculator
-            onUseResult={
-              locked
-                ? undefined
-                : (latex) => fieldRefs.current[activeField]?.insert(latex)
-            }
-          />
-        </div>
+        {/* Kalkulator wyłącznie dla zadań ze szkoły średniej */}
+        {showCalculator && (
+          <div className={`${showCalcMobile ? 'mt-6 block' : 'hidden'} lg:sticky lg:top-6 lg:mt-0 lg:block`}>
+            <Calculator
+              onUseResult={
+                locked
+                  ? undefined
+                  : (latex) => fieldRefs.current[activeField]?.insert(latex)
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );
