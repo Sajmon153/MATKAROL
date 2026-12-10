@@ -28,7 +28,12 @@ export type AnswerSpec =
   | { kind: 'set'; values: string[]; label?: string }
   | { kind: 'interval'; latex: string; label?: string };
 
-/** Prosty opis rysunku (renderowany jako SVG). */
+export type CoordFunctionSpec =
+  | { kind: 'linear'; a: number; b: number; color?: string; label?: string }
+  | { kind: 'quadratic'; a: number; b: number; c: number; color?: string; label?: string }
+  | { kind: 'exp'; base: number; shiftX?: number; shiftY?: number; color?: string; label?: string };
+
+/** Prosty opis rysunku (2D, bryła 3D lub interaktywny układ współrzędnych). */
 export type FigureSpec =
   | { type: 'rectangle'; a: string; b: string }
   | { type: 'triangle'; base: string; height: string }
@@ -54,6 +59,19 @@ export type FigureSpec =
       diagonals?: string[];
       /** Domyślnie podświetlone kąty. */
       angles?: string[];
+    }
+  | {
+      type: 'coord-plane';
+      /** 'empty' = pusty układ współrzędnych do zaznaczania, 'plot' = z narysowaną funkcją/figurą. */
+      mode: 'empty' | 'plot';
+      xRange?: [number, number];
+      yRange?: [number, number];
+      functions?: CoordFunctionSpec[];
+      circles?: { cx: number; cy: number; r: number; color?: string }[];
+      points?: { x: number; y: number; label?: string; color?: string }[];
+      segments?: { x1: number; y1: number; x2: number; y2: number; color?: string; dashed?: boolean }[];
+      verticalLine?: number;
+      hint?: string;
     };
 
 export interface GeneratedTask {

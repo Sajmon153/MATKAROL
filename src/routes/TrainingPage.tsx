@@ -4,6 +4,7 @@ import { MathAnswerField, type MathAnswerFieldHandle } from '../components/math/
 import { QuickInsertBar } from '../components/math/QuickInsertBar';
 import { Calculator } from '../components/training/Calculator';
 import { FeedbackBanner } from '../components/training/FeedbackBanner';
+import { Figure } from '../components/training/Figure';
 import { SeriesHeader } from '../components/training/SeriesHeader';
 import { SeriesSummary } from '../components/training/SeriesSummary';
 import { TaskCard } from '../components/training/TaskCard';
@@ -116,6 +117,17 @@ export function TrainingPage() {
   const locked = state.phase === 'correct' || state.phase === 'revealed';
   const seed = Number(task.id.split(':').pop() ?? 1) || 1;
   const showCalculator = topicId.startsWith('ss');
+  const hasFigure = Boolean(task.figure);
+  const hasSidePanel = hasFigure || showCalculator;
+
+  const figureTitle =
+    task.figure?.type === 'solid3d'
+      ? '🧊 Interaktywna bryła 3D'
+      : task.figure?.type === 'coord-plane'
+        ? task.figure.mode === 'empty'
+          ? '📈 Układ współrzędnych (rysuj i zaznaczaj)'
+          : '📈 Wykres w układzie współrzędnych'
+        : '📐 Rysunek pomocniczy';
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24">
@@ -130,8 +142,8 @@ export function TrainingPage() {
 
       <div
         className={
-          showCalculator
-            ? 'mx-auto mt-6 max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-6'
+          hasSidePanel
+            ? 'mx-auto mt-6 max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:items-start lg:gap-6 2xl:max-w-7xl'
             : 'mx-auto mt-6 max-w-2xl px-4'
         }
       >
@@ -261,16 +273,29 @@ export function TrainingPage() {
           </div>
         </main>
 
-        {/* Kalkulator wyłącznie dla zadań ze szkoły średniej */}
-        {showCalculator && (
-          <div className={`${showCalcMobile ? 'mt-6 block' : 'hidden'} lg:sticky lg:top-6 lg:mt-0 lg:block`}>
-            <Calculator
-              onUseResult={
-                locked
-                  ? undefined
-                  : (latex) => fieldRefs.current[activeField]?.insert(latex)
-              }
-            />
+        {/* Interaktywny panel pomocniczy obok zadania (bryła 3D / układ współrzędnych / figura + kalkulator dla SŚ) */}
+        {hasSidePanel && (
+          <div className="mt-6 space-y-5 lg:sticky lg:top-6 lg:mt-0">
+            {task.figure && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-lg">
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+                  {figureTitle}
+                </h2>
+                <Figure key={task.id} figure={task.figure} />
+              </section>
+            )}
+
+            {showCalculator && (
+              <div className={`${showCalcMobile ? 'block' : 'hidden'} lg:block`}>
+                <Calculator
+                  onUseResult={
+                    locked
+                      ? undefined
+                      : (latex) => fieldRefs.current[activeField]?.insert(latex)
+                  }
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

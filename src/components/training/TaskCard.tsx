@@ -1,6 +1,5 @@
 import type { GeneratedTask } from '../../engine/types';
 import { MathText, Tex } from '../math/Tex';
-import { Figure } from './Figure';
 
 const DIFF_LABEL = ['', 'Rozgrzewka', 'Łatwe', 'Średnie', 'Trudniejsze', 'Wyzwanie'];
 
@@ -29,11 +28,6 @@ export function TaskCard({ task, status }: { task: GeneratedTask; status: 'idle'
       {task.promptLatex && (
         <div className="mt-4 overflow-x-auto py-2 text-center text-3xl text-slate-900 sm:text-4xl">
           <Tex latex={task.promptLatex} block />
-        </div>
-      )}
-      {task.figure && (
-        <div className="mt-4">
-          <Figure figure={task.figure} />
         </div>
       )}
     </div>

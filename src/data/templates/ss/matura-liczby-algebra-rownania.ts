@@ -436,6 +436,13 @@ const nierownoscKwadratowaPrzedzial = defineTemplate<{ x1: number; x2: number; c
     return {
       instruction: 'Rozwiąż nierówność kwadratową i zapisz rozwiązanie w postaci przedziału.',
       promptLatex: `${quadraticTex(1, b, c)} ${sign} 0`,
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [p.x1 - 3, p.x2 + 3],
+        yRange: [-Math.max(8, Math.ceil(delta / 4) + 2), 10],
+        functions: [{ kind: 'quadratic', a: 1, b, c }],
+      },
       answer: { kind: 'interval', latex: ans, label: 'x \\in' },
       steps: [
         {
@@ -482,6 +489,13 @@ const nierownoscKwadratowaSuma = defineTemplate<{ x1: number; x2: number; closed
     return {
       instruction: 'Rozwiąż nierówność kwadratową.',
       promptLatex: `${quadraticTex(1, b, c)} ${sign} 0`,
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [p.x1 - 3, p.x2 + 3],
+        yRange: [-Math.max(8, Math.ceil(delta / 4) + 2), 10],
+        functions: [{ kind: 'quadratic', a: 1, b, c }],
+      },
       answer: { kind: 'interval', latex: ans, label: 'x \\in' },
       steps: [
         {
@@ -524,6 +538,13 @@ const nierownoscKwadratowaUjemneA = defineTemplate<{ x1: number; x2: number }>({
     return {
       instruction: 'Rozwiąż nierówność kwadratową.',
       promptLatex: `${quadraticTex(-1, b, c)} \\ge 0`,
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [p.x1 - 3, p.x2 + 3],
+        yRange: [-10, Math.max(8, Math.ceil(((p.x2 - p.x1) ** 2) / 4) + 2)],
+        functions: [{ kind: 'quadratic', a: -1, b, c }],
+      },
       answer: { kind: 'interval', latex: ans, label: 'x \\in' },
       steps: [
         {
@@ -645,6 +666,16 @@ const ukladPunktPrzeciecia = defineTemplate<{ x: number; y: number; a1: number; 
     return {
       instruction: `Wyznacz współrzędne punktu przecięcia prostych o równaniach $y = ${linearTex(p.a1, b1)}$ oraz $y = ${linearTex(p.a2, b2)}$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [p.x - 6, p.x + 6],
+        yRange: [p.y - 6, p.y + 6],
+        functions: [
+          { kind: 'linear', a: p.a1, b: b1, color: '#4f46e5' },
+          { kind: 'linear', a: p.a2, b: b2, color: '#0284c7' },
+        ],
+      },
       answer: {
         kind: 'multi',
         fields: [

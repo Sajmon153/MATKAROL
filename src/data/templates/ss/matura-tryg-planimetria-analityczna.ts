@@ -303,6 +303,13 @@ const prostaProstopadla = defineTemplate<{ p: number; q: number; x0: number; y0:
     return {
       instruction: `Wyznacz współczynnik kierunkowy $a$ prostej **prostopadłej** do prostej o równaniu $y = ${a1Part}$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [-8, 8],
+        yRange: [-8, 8],
+        functions: [{ kind: 'linear', a: par.p / par.q, b: par.y0 }],
+      },
       answer: { kind: 'value', latex: fracTex(a2), label: 'a =' },
       steps: [
         {
@@ -339,6 +346,13 @@ const rownanieOkregu = defineTemplate<{ a: number; b: number; r: number }>({
     return {
       instruction: `Odczytaj współrzędne środka $S = (a,\\ b)$ oraz promień $r$ okręgu o równaniu:`,
       promptLatex: eq,
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [-12, 12],
+        yRange: [-12, 12],
+        hint: 'Zaznacz środek okręgu i narysuj okrąg na pustym układzie współrzędnych.',
+      },
       answer: {
         kind: 'multi',
         fields: [
@@ -383,6 +397,13 @@ const drugiKoniecOdcinka = defineTemplate<{ xA: number; yA: number; xS: number; 
     return {
       instruction: `Punkt $S = (${p.xS},\\ ${p.yS})$ jest środkiem odcinka $AB$, gdzie $A = (${p.xA},\\ ${p.yA})$. Oblicz współrzędne punktu $B = (x_B,\\ y_B)$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [Math.min(-10, p.xA - 2, xB - 2), Math.max(10, p.xA + 2, xB + 2)],
+        yRange: [Math.min(-10, p.yA - 2, yB - 2), Math.max(10, p.yA + 2, yB + 2)],
+        hint: `Zaznacz A(${p.xA}; ${p.yA}) oraz środek S(${p.xS}; ${p.yS}), aby znaleźć punkt B.`,
+      },
       answer: {
         kind: 'multi',
         fields: [

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import katex from 'katex';
 import type { FigureSpec } from '../../engine/types';
 import { buildSolid } from '../../math/solids3d';
+import { CoordinatePlane } from '../math/CoordinatePlane';
 import { Solid3DCanvas } from '../solids/Solid3DCanvas';
 
 /** Etykieta LaTeX umieszczona w SVG przez foreignObject. */
@@ -95,10 +96,13 @@ function EmbeddedSolid3D({
   );
 }
 
-/** Rysunek pomocniczy 2D lub interaktywna bryła 3D. */
+/** Rysunek pomocniczy 2D, interaktywna bryła 3D lub interaktywny układ współrzędnych. */
 export function Figure({ figure }: { figure: FigureSpec }) {
   if (figure.type === 'solid3d') {
     return <EmbeddedSolid3D figure={figure} />;
+  }
+  if (figure.type === 'coord-plane') {
+    return <CoordinatePlane spec={figure} />;
   }
 
   let body: ReactNode;

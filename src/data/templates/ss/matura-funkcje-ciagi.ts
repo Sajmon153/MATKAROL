@@ -21,6 +21,13 @@ const miejsceZeroweLiniowej = defineTemplate<{ a: number; x0: number }>({
     return {
       instruction: `Oblicz miejsce zerowe funkcji liniowej $f(x) = ${linearTex(p.a, b)}$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [Math.min(-6, p.x0 - 3), Math.max(6, p.x0 + 3)],
+        yRange: [-10, 10],
+        functions: [{ kind: 'linear', a: p.a, b }],
+      },
       answer: { kind: 'value', latex: String(p.x0), label: 'x_0 =' },
       steps: [
         {
@@ -62,6 +69,13 @@ const wspolczynnikKierunkowyDwaPunkty = defineTemplate<{ x1: number; y1: number;
     return {
       instruction: `Wykres funkcji liniowej $f(x) = ax + b$ przechodzi przez punkty $A = (${p.x1},\\ ${p.y1})$ oraz $B = (${p.x2},\\ ${p.y2})$. Oblicz współczynnik kierunkowy $a$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [Math.min(-6, p.x1 - 2), Math.max(8, p.x2 + 2)],
+        yRange: [Math.min(-8, p.y1 - 2, p.y2 - 2), Math.max(8, p.y1 + 2, p.y2 + 2)],
+        hint: `Zaznacz punkty A(${p.x1}; ${p.y1}) i B(${p.x2}; ${p.y2}) oraz połącz je odcinkiem.`,
+      },
       answer: { kind: 'value', latex: fracTex(a), label: 'a =' },
       steps: [
         {
@@ -166,6 +180,14 @@ const wierzcholekParaboli = defineTemplate<{ a: number; p: number; q: number }>(
     return {
       instruction: `Wyznacz współrzędne wierzchołka $W = (p,\\ q)$ paraboli będącej wykresem funkcji $f(x) = ${quadraticTex(par.a, b, c)}$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [par.p - 5, par.p + 5],
+        yRange: [par.q - 8, par.q + 8],
+        functions: [{ kind: 'quadratic', a: par.a, b, c }],
+        hint: 'Zaznacz wierzchołek W na narysowanej paraboli.',
+      },
       answer: {
         kind: 'multi',
         fields: [
@@ -225,6 +247,13 @@ const najwiekszaNajmniejszaPrzedzial = defineTemplate<{ a: 1 | -1; p: number; q:
     return {
       instruction: `Oblicz **${askMax ? 'największą' : 'najmniejszą'}** wartość funkcji $f(x) = ${quadraticTex(par.a, b, c)}$ w przedziale domkniętym $\\langle ${par.u},\\ ${par.w} \\rangle$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [par.u - 2, par.w + 2],
+        yRange: [Math.min(fu, fw, fp) - 4, Math.max(fu, fw, fp) + 4],
+        functions: [{ kind: 'quadratic', a: par.a, b, c }],
+      },
       answer: { kind: 'value', latex: String(val) },
       steps: [
         {
@@ -264,6 +293,14 @@ const osSymetriiParaboli = defineTemplate<{ a: number; p: number }>({
     return {
       instruction: `Prosta o równaniu $x = ${par.p}$ jest osią symetrii paraboli o równaniu $y = ${aPart} + bx + 7$. Oblicz współczynnik $b$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [par.p - 6, par.p + 6],
+        yRange: [-10, 14],
+        verticalLine: par.p,
+        hint: `Przerywana linia oznacza oś symetrii x = ${par.p}.`,
+      },
       answer: { kind: 'value', latex: String(b), label: 'b =' },
       steps: [
         {
@@ -391,6 +428,14 @@ const przesuniecieWykresu = defineTemplate<{ pVec: number; qVec: number; x0: num
     return {
       instruction: `Wykres funkcji $f(x) = 2^x$ przesunięto o wektor $\\vec{u} = [${par.pVec},\\ ${par.qVec}]$, otrzymując wykres funkcji $g$. Oblicz wartość $g(${par.x0})$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'plot',
+        xRange: [-6, 6],
+        yRange: [-8, 12],
+        functions: [{ kind: 'exp', base: 2, color: '#4f46e5' }],
+        hint: 'Narysowano wykres funkcji bazowej f(x) = 2ˣ.',
+      },
       answer: { kind: 'value', latex: String(val) },
       steps: [
         {

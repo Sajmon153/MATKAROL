@@ -108,6 +108,15 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Wspólne miejsce zerowe dwóch funkcji liniowych',
     instruction:
       'Funkcje liniowe $f$ oraz $g$, określone wzorami $f(x) = 3x + 6$ oraz $g(x) = ax + 7$, mają to samo miejsce zerowe. Oblicz współczynnik $a$.',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [-6, 6],
+      yRange: [-6, 10],
+      functions: [{ kind: 'linear', a: 3, b: 6, color: '#4f46e5' }],
+      points: [{ x: 0, y: 7, label: '(0, 7)', color: '#e11d48' }],
+      hint: 'Na wykresie narysowano prostą f(x) = 3x + 6 oraz punkt (0, 7) prostej g.',
+    },
     answer: { kind: 'value', latex: '\\frac{7}{2}', label: 'a =' },
   }),
   ckeTask({
@@ -128,6 +137,13 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Równoległobok w układzie współrzędnych',
     instruction:
       'W układzie współrzędnych $(x, y)$ dany jest równoległobok $ABCD$, w którym $A = (-2,\\ 6)$ oraz $B = (10,\\ 2)$. Przekątne $AC$ oraz $BD$ tego równoległoboku przecinają się w punkcie $P = (6,\\ 7)$. Oblicz długość boku $BC$.',
+    figure: {
+      type: 'coord-plane',
+      mode: 'empty',
+      xRange: [-4, 16],
+      yRange: [-2, 14],
+      hint: 'Zaznacz na pustym układzie punkty A(-2, 6), B(10, 2) oraz środek przekątnych P(6, 7).',
+    },
     answer: { kind: 'value', latex: '2\\sqrt{13}', label: '|BC| =' },
   }),
   ckeTask({
@@ -170,6 +186,14 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Nierówność kwadratowa x(x - 6) ≤ 7',
     instruction: 'Rozwiąż nierówność i zapisz rozwiązanie w postaci przedziału:',
     promptLatex: 'x(x - 6) \\le 7',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [-3, 9],
+      yRange: [-18, 10],
+      functions: [{ kind: 'quadratic', a: 1, b: -6, c: -7, color: '#4f46e5' }],
+      hint: 'Szkic paraboli y = x² − 6x − 7.',
+    },
     answer: { kind: 'interval', latex: '\\langle -1,\\ 7 \\rangle', label: 'x \\in' },
   }),
   ckeTask({
@@ -223,6 +247,14 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Nierówność kwadratowa 3(2x² + 1) < 11x',
     instruction: 'Rozwiąż nierówność i zapisz rozwiązanie w postaci przedziału:',
     promptLatex: '3(2x^2 + 1) < 11x',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [-2, 4],
+      yRange: [-4, 8],
+      functions: [{ kind: 'quadratic', a: 6, b: -11, c: 3, color: '#4f46e5' }],
+      hint: 'Szkic paraboli y = 6x² − 11x + 3.',
+    },
     answer: { kind: 'interval', latex: '(\\frac{1}{3},\\ \\frac{3}{2})', label: 'x \\in' },
   }),
   ckeTask({
@@ -266,6 +298,14 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Pole trójkąta o wierzchołkach w miejscach zerowych i wierzchołku paraboli',
     instruction:
       'Wykresem funkcji $f(x) = -16x^2 + 40x + 11$ jest parabola o wierzchołku $C$, przecinająca oś $Ox$ w punktach $A$ i $B$. Oblicz pole trójkąta $ABC$.',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [-2, 4],
+      yRange: [-10, 42],
+      functions: [{ kind: 'quadratic', a: -16, b: 40, c: 11, color: '#4f46e5' }],
+      hint: 'Wykres paraboli f(x) = -16x² + 40x + 11.',
+    },
     answer: { kind: 'value', latex: '54', label: 'P =' },
   }),
   ckeTask({
@@ -328,6 +368,21 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Przecięcie przekątnych równoległoboku z równań prostych',
     instruction:
       'W równoległoboku $ABCD$ mamy $D = (6,\\ 19)$. Bok $AB$ zawiera się w prostej $y = \\frac{1}{2}x + 9$, a bok $AD$ w prostej $y = 4x - 5$. Punkt $K = (10,\\ 14)$ jest środkiem boku $AB$. Oblicz współrzędne punktu $S = (x_S,\\ y_S)$ przecięcia przekątnych równoległoboku.',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [0, 20],
+      yRange: [0, 24],
+      functions: [
+        { kind: 'linear', a: 0.5, b: 9, color: '#4f46e5' },
+        { kind: 'linear', a: 4, b: -5, color: '#0284c7' },
+      ],
+      points: [
+        { x: 6, y: 19, label: 'D', color: '#e11d48' },
+        { x: 10, y: 14, label: 'K', color: '#16a34a' },
+      ],
+      hint: 'Narysowano proste AB i AD oraz punkty D(6, 19) i K(10, 14).',
+    },
     answer: {
       kind: 'multi',
       fields: [
@@ -376,6 +431,14 @@ export const ssMaturaCkeArkuszeTemplates = [
     title: 'Punkt przecięcia funkcji liniowej z osią Oy',
     instruction:
       'Wykres funkcji liniowej $f(x) = 5x + m^2 + 6m$ przecina oś $Oy$ w punkcie $(0,\\ -9)$. Oblicz $m$.',
+    figure: {
+      type: 'coord-plane',
+      mode: 'plot',
+      xRange: [-4, 4],
+      yRange: [-12, 6],
+      functions: [{ kind: 'linear', a: 5, b: -9, color: '#4f46e5' }],
+      points: [{ x: 0, y: -9, label: '(0, -9)', color: '#e11d48' }],
+    },
     answer: { kind: 'value', latex: '-3', label: 'm =' },
   }),
   ckeTask({

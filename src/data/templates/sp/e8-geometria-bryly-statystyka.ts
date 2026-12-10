@@ -454,6 +454,13 @@ const dlugoscOdcinkaUklad = defineTemplate<{ x1: number; y1: number; dx: number;
     return {
       instruction: `Oblicz długość odcinka $AB$ o końcach w punktach $A = (${p.x1},\\ ${p.y1})$ oraz $B = (${x2},\\ ${y2})$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [Math.min(-8, p.x1 - 2, x2 - 2), Math.max(8, p.x1 + 2, x2 + 2)],
+        yRange: [Math.min(-8, p.y1 - 2, y2 - 2), Math.max(8, p.y1 + 2, y2 + 2)],
+        hint: `Zaznacz A(${p.x1}; ${p.y1}) i B(${x2}; ${y2}) i narysuj odcinek AB.`,
+      },
       answer: { kind: 'value', latex: String(p.len), label: '|AB| =' },
       steps: [
         {
@@ -497,6 +504,13 @@ const srodekOdcinkaUklad = defineTemplate<{ xs: number; ys: number; dx: number; 
     return {
       instruction: `Wyznacz współrzędne środka $S = (x_S,\\ y_S)$ odcinka o końcach $A = (${xA},\\ ${yA})$ oraz $B = (${xB},\\ ${yB})$.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [Math.min(-10, xA - 2, xB - 2), Math.max(10, xA + 2, xB + 2)],
+        yRange: [Math.min(-10, yA - 2, yB - 2), Math.max(10, yA + 2, yB + 2)],
+        hint: `Zaznacz punkty A(${xA}; ${yA}) oraz B(${xB}; ${yB}) i znajdź środek S.`,
+      },
       answer: {
         kind: 'multi',
         fields: [

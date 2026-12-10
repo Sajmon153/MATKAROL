@@ -154,6 +154,13 @@ const symetriePunktow = defineTemplate<{ x: number; y: number; mode: 'Ox' | 'Oy'
     return {
       instruction: `Wyznacz współrzędne punktu $A' = (x',\\ y')$, który jest obrazem punktu $A = (${p.x},\\ ${p.y})$ ${desc}.`,
       promptLatex: '',
+      figure: {
+        type: 'coord-plane',
+        mode: 'empty',
+        xRange: [-10, 10],
+        yRange: [-10, 10],
+        hint: `Zaznacz punkt A(${p.x}; ${p.y}), a potem jego obraz A' po odbiciu.`,
+      },
       answer: {
         kind: 'multi',
         fields: [
